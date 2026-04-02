@@ -11,8 +11,9 @@ interface ShopCardProps {
 export default function ShopCard({ shop }: ShopCardProps) {
   const navigate = useNavigate();
 
-  const { inQueue, freeChairs, waitTime } = deriveMetrics(shop.customers, shop.chairs, shop.avgTime);
-  const status = getStatus(waitTime);
+  const metrics = deriveMetrics(shop.customers, shop.chairs, shop.avgTime);
+  const { inQueue, freeChairs, waitTime } = metrics;
+  const status = getStatus(metrics);
 
   return (
     <button

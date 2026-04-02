@@ -26,10 +26,31 @@ export function deriveMetrics(customers: number, chairs: number, avgTime: number
   return { nowServing, inQueue, freeChairs, waitTime };
 }
 
-export function getStatus(waitTime: number): StatusInfo {
-  if (waitTime <= 30)
-    return { label: "Low Wait", color: "bg-emerald-500", bg: "bg-emerald-50", text: "text-emerald-700", ring: "ring-emerald-200" };
-  if (waitTime <= 60)
-    return { label: "Moderate", color: "bg-amber-500", bg: "bg-amber-50", text: "text-amber-700", ring: "ring-amber-200" };
-  return { label: "Busy", color: "bg-red-500", bg: "bg-red-50", text: "text-red-700", ring: "ring-red-200" };
+export function getStatus(metrics: ShopMetrics): StatusInfo {
+  const { inQueue, freeChairs, waitTime, nowServing } = metrics;
+  const chairs = nowServing + freeChairs; // total chairs
+
+  // Nobody in the shop at all
+  if (nowServing === 0 && inQueue === 0)
+    return { label: "Empty", color: "bg-gray-400", bg: "bg-gray-50", text: "text-gray-600", ring: "ring-gray-200" };
+
+  // Chairs available, no queue — walk right in
+  if (freeChairs > 0 && inQueue === 0)
+    return { label: "Available", color: "bg-emerald-500", bg: "bg-emerald-50", text: "text-emerald-700", ring: "ring-emerald-200" };
+
+  // All chairs taken but nobody waiting yet — hurry up
+  if (freeChairs === 0 && inQueue === 0)
+    return { label: "Filling Up", color: "bg-sky-500", bg: "bg-sky-50", text: "text-sky-700", ring: "ring-sky-200" };
+
+  // Queue exists — use WORSE of two signals (wait time OR queue-to-chairs ratio)
+  // Busy: queue exceeds chair count OR wait > 30 min
+  if (inQueue > chairs || waitTime > 30)
+    return { label: "Busy", color: "bg-red-500", bg: "bg-red-50", text: "text-red-700", ring: "ring-red-200" };
+
+  // Moderate Wait: queue is over half of chairs OR wait > 15 min
+  if (inQueue > Math.ceil(chairs / 2) || waitTime > 15)
+    return { label: "Moderate Wait", color: "bg-orange-500", bg: "bg-orange-50", text: "text-orange-700", ring: "ring-orange-200" };
+
+  // Short Wait: small queue, manageable turnaround
+  return { label: "Short Wait", color: "bg-amber-400", bg: "bg-amber-50", text: "text-amber-700", ring: "ring-amber-200" };
 }

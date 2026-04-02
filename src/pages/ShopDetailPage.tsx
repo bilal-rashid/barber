@@ -39,8 +39,9 @@ export default function ShopDetailPage() {
 
   // Derived values — single source of truth is `customers`
   const effectiveCustomers = Math.max(0, customers);
-  const { nowServing, inQueue, freeChairs, waitTime } = deriveMetrics(effectiveCustomers, shop.chairs, shop.avgTime);
-  const status = getStatus(waitTime);
+  const metrics = deriveMetrics(effectiveCustomers, shop.chairs, shop.avgTime);
+  const { nowServing, inQueue, freeChairs, waitTime } = metrics;
+  const status = getStatus(metrics);
 
   return (
     <section className="mx-auto max-w-2xl">
